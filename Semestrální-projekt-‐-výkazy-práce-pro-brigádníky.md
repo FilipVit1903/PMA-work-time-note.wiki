@@ -548,4 +548,384 @@ Musíme také každému inputu nastavit obsluhu. Používáme binding přístup 
                 }
         }
 ```
+## Seznam výkazů
 
+Nyní už můžeme výkazy přidávat, vytvoříme si layout `activity_records` pro seznam výkazů.
+
+Rovnou si v layoutu vytvoříme i tlačítka, která nám poté budou fungovat jako filtr výkazů.
+
+```
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="16sp">
+
+    <com.google.android.flexbox.FlexboxLayout
+        android:id="@+id/flexFilter"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/bcg_grey"
+        android:padding="8dp"
+        app:flexWrap="wrap"
+        app:justifyContent="center"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:ignore="MissingConstraints">
+
+        <TextView
+            android:id="@+id/btn_today"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_margin="4dp"
+            android:background="@drawable/tab_default_background"
+            android:padding="12dp"
+            android:text="Dnes"
+            android:textColor="@color/black"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/btn_this_week"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_margin="4dp"
+            android:background="@drawable/tab_default_background"
+            android:padding="12dp"
+            android:text="Tento týden"
+            android:textColor="@color/black"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/btn_this_month"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_margin="4dp"
+            android:background="@drawable/tab_default_background"
+            android:padding="12dp"
+            android:text="Tento měsíc"
+            android:textColor="@color/black"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/btn_select_date"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_margin="4dp"
+            android:background="@drawable/tab_default_background"
+            android:padding="12dp"
+            android:text="Vybrat datum"
+            android:textColor="@color/black"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/btn_select_month"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_margin="4dp"
+            android:background="@drawable/tab_default_background"
+            android:padding="12dp"
+            android:text="Vybrat měsíc"
+            android:textColor="@color/black"
+            android:textSize="14sp" />
+    </com.google.android.flexbox.FlexboxLayout>
+    
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/recyclerViewRecords"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="22sp"
+        app:layout_constraintTop_toBottomOf="@id/flexFilter"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent" />
+
+    <Button
+        android:id="@+id/btnHomepage"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="536dp"
+        android:text="Zpět"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.0"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/flexFilter" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>
+
+```
+
+Potřebujeme si vytvořit vytvořit adapter pro výkazy `RecordsAdapter`
+
+```
+package com.example.work_time_note
+
+import android.view.LayoutInflater
+import android.view.ViewGroup
+import androidx.recyclerview.widget.RecyclerView
+import com.example.work_time_note.databinding.ItemRecordBinding
+
+class RecordsAdapter(
+    private val records: List<WorkRecord>, 
+    private val onEditClick: (WorkRecord) -> Unit, 
+) : RecyclerView.Adapter<RecordsAdapter.RecordViewHolder>() {
+
+    // ViewHolder pro položku seznamu
+    class RecordViewHolder(val binding: ItemRecordBinding) : RecyclerView.ViewHolder(binding.root)
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecordViewHolder {
+        
+        val binding = ItemRecordBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+        return RecordViewHolder(binding)
+    }
+
+    override fun onBindViewHolder(holder: RecordViewHolder, position: Int) {
+        val record = records[position] 
+
+        with(holder.binding) {
+            
+            tvActivityName.text = record.activityName
+            tvDate.text = record.date
+            tvDuration.text = record.duration
+            tvTimeRange.text = "${record.startTime} - ${record.endTime}"
+            
+            btnEdit.setOnClickListener {
+                onEditClick(record) 
+            }
+
+        }
+    }
+
+    override fun getItemCount(): Int = records.size // Počet položek v seznamu
+}
+
+```
+Logiku a funkčnost pro filtrování a výpočet délky práce budeme dělat v souboru `activity_records.kt`
+
+Popíšeme si zde jednotlivé funkce a na konec si dáme celý kód. 
+
+Funkce `setFilterButton` částečně obshlujuje filtrační tlačítka, že mění jejich vzhled. Pokud je tlačítko aktivní, barva písma se změní na bílou a pozadí na brandovou zelenou.
+```
+//Metoda pro nastavení tlačítek pro filtrování
+    private fun setFilterButton(button: TextView, action: () -> Unit) {
+        button.setOnClickListener {
+            // Vrácení barvy textu u předchozího aktivního tlačítka
+            activeButton?.let {
+                it.setBackgroundResource(R.drawable.tab_default_background)
+                it.setTextColor(resources.getColor(R.color.black, theme)) // Neaktivní text na černou
+            }
+
+            // Nastavení stylu a barvy textu pro aktuální tlačítko
+            button.setBackgroundResource(R.drawable.tab_active_background)
+            button.setTextColor(resources.getColor(R.color.white, theme)) // Aktivní text na bílou
+            activeButton = button
+
+            // Spuštění akce
+            action()
+        }
+    }
+```
+
+K tomu abychom mohli výkaz upravovat, potřebujeme funkci `openEditRecordActivity` která nás pošle na aktivitu, kde se výkazy upravují (je v toturiálu později)
+```
+    //Metoda pro otevření aktivity pro úpravu výkazu
+    private fun openEditRecordActivity(record: WorkRecord) {
+        val intent = android.content.Intent(this, ActivityEditRecord::class.java).apply {
+            putExtra("recordId", record.id)
+            putExtra("activityName", record.activityName)
+            putExtra("startTime", record.startTime)
+            putExtra("endTime", record.endTime)
+            putExtra("date", record.date)
+            putExtra("note", record.note)
+        }
+        startActivity(intent)
+    }
+```
+
+Funkce `loadRecordsForToday `nám zobrazí aktivty vykázané aktuální den
+```
+    //Filtrování dnešních záznamů
+    private fun loadRecordsForToday() {
+        val today = SimpleDateFormat("dd.MM.yyyy", Locale.getDefault()).format(Date())
+        filterRecords { it.date == today }
+    }
+```
+
+Funkce `loadRecordsForThisWeek `nám zobrazí aktivty vykázané aktuální týden
+```
+    //Filtrování výkazů za aktuální týden
+    private fun loadRecordsForThisWeek() {
+        val calendar = Calendar.getInstance()
+        calendar.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY)
+        val weekStart = calendar.time
+
+        calendar.add(Calendar.DAY_OF_WEEK, 6)
+        val weekEnd = calendar.time
+
+        val dateFormat = SimpleDateFormat("dd.MM.yyyy", Locale.getDefault())
+        dateFormat.timeZone = TimeZone.getTimeZone("Europe/Prague") // Nastavení časového pásma
+
+        filterRecords { record ->
+            try {
+                val recordDate = dateFormat.parse(record.date)
+                recordDate != null && recordDate in weekStart..weekEnd
+            } catch (e: Exception) {
+                Log.e("LoadRecordsForThisWeek", "Chyba při parsování datumu: ${e.message}", e)
+                false
+            }
+        }
+    }
+```
+
+Funkce `loadRecordsForThisMonth `nám zobrazí aktivty vykázané za aktuální měsíc
+```
+    //Filtrování výkazů za aktuální měsíc
+    private fun loadRecordsForThisMonth() {
+        val calendar = Calendar.getInstance()
+
+        // První den aktuálního měsíce
+        calendar.set(Calendar.DAY_OF_MONTH, 1)
+        val monthStart = SimpleDateFormat("MM.yyyy", Locale.getDefault()).format(calendar.time)
+
+        // Debugging
+        Log.d("LoadRecordsForThisMonth", "Filtrovaný měsíc: $monthStart")
+
+        filterRecords { record ->
+            try {
+                val recordMonth = record.date.substring(3) // Získáme "MM.yyyy"
+                Log.d("LoadRecordsForThisMonth", "Záznam datum: ${record.date}, extrahovaný měsíc: $recordMonth")
+                recordMonth == monthStart
+            } catch (e: Exception) {
+                Log.e("LoadRecordsForThisMonth", "Chyba při filtrování: ${e.message}", e)
+                false
+            }
+        }
+    }
+```
+
+Funkce `showDatePickerDialog` nám zobrazí výkazy vykázané dle zvoleného datumu
+```
+    //Výběr konkrétního data
+    private fun showDatePickerDialog() {
+        val calendar = Calendar.getInstance()
+
+        val datePicker = DatePickerDialog(this, { _, year, month, day ->
+            val dateFormat = SimpleDateFormat("dd.MM.yyyy", Locale.getDefault())
+            dateFormat.timeZone = TimeZone.getTimeZone("Europe/Prague") // Nastavení časového pásma
+
+            val selectedDate = dateFormat.format(Calendar.getInstance().apply {
+                set(year, month, day)
+            }.time)
+
+            filterRecords { it.date == selectedDate }
+        }, calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH))
+
+        datePicker.show()
+    }
+```
+
+Funkce `showMonthPickerDialog` nám zobrazí výkazy vykázané dle zvoleného měsíce v roce
+```
+    //Výběr měsíce pro filtrování
+    private fun showMonthPickerDialog() {
+        val months = arrayOf(
+            "Leden", "Únor", "Březen", "Duben", "Květen", "Červen",
+            "Červenec", "Srpen", "Září", "Říjen", "Listopad", "Prosinec"
+        )
+
+        val builder = AlertDialog.Builder(this)
+        builder.setTitle("Vyberte měsíc")
+        builder.setItems(months) { _, which ->
+            val selectedMonth = String.format("%02d", which + 1) // Převede na "01", "02", atd.
+            val currentYear = Calendar.getInstance().get(Calendar.YEAR)
+            val selectedMonthYear = "$selectedMonth.$currentYear"
+
+            // Debugging
+            Log.d("ShowMonthPickerDialog", "Vybraný měsíc: $selectedMonthYear")
+
+            filterRecords { record ->
+                try {
+                    val recordMonth = record.date.substring(3) // Extrahuje "MM.yyyy"
+                    Log.d("ShowMonthPickerDialog", "Záznam datum: ${record.date}, extrahovaný měsíc: $recordMonth")
+                    recordMonth == selectedMonthYear
+                } catch (e: Exception) {
+                    Log.e("ShowMonthPickerDialog", "Chyba při filtrování: ${e.message}", e)
+                    false
+                }
+            }
+        }
+        builder.show()
+    }
+```
+
+Funcke `filterRecords` nám zajištuje celkové filtrování v záznamech databáze. 
+```
+    //Univerzální filtrovací metoda
+    private fun filterRecords(predicate: (WorkRecord) -> Boolean) {
+        val dateFormat = SimpleDateFormat("dd.MM.yyyy", Locale.getDefault())
+        dateFormat.timeZone = TimeZone.getTimeZone("Europe/Prague") // Nastavení časového pásma
+
+        db.collection("workRecords")
+            .get()
+            .addOnSuccessListener { result ->
+                records.clear()
+                for (document in result) {
+                    try {
+                        val dateString = document.getString("date") // Načteme datum jako String
+                        if (dateString == null) {
+                            Log.e("FilterRecords", "Chyba: datum nenalezeno u záznamu ${document.id}")
+                            continue
+                        }
+
+                        val record = WorkRecord(
+                            id = document.id,
+                            activityName = document.getString("activityName") ?: "",
+                            startTime = document.getString("startTime") ?: "",
+                            endTime = document.getString("endTime") ?: "",
+                            duration = calculateDuration(
+                                document.getString("startTime") ?: "",
+                                document.getString("endTime") ?: ""
+                            ),
+                            date = dateString, // Používáme naformátované datum
+                            note = document.getString("note") ?: ""
+                        )
+
+                        if (predicate(record)) {
+                            records.add(record)
+                        }
+                    } catch (e: Exception) {
+                        Log.e("FilterRecords", "Chyba při zpracování záznamu: ${e.message}", e)
+                    }
+                }
+                adapter.notifyDataSetChanged()
+            }
+            .addOnFailureListener { e ->
+                Log.e("FilterRecords", "Chyba při načítání dat: ${e.message}", e)
+                Toast.makeText(this, "Chyba při načítání dat.", Toast.LENGTH_LONG).show()
+            }
+    }
+```
+
+Aplikace pracuje s odpracovaným časem a ten se nám počítá automaticky funkcí `calculateDuration`
+```
+    //Výpočet délky trvání práce
+    private fun calculateDuration(startTime: String, endTime: String): String {
+        return try {
+            val format = SimpleDateFormat("HH:mm", Locale.getDefault())
+            val start = format.parse(startTime)
+            val end = format.parse(endTime)
+            if (start != null && end != null) {
+                val diff = end.time - start.time
+                val hours = diff / (1000 * 60 * 60)
+                val minutes = (diff % (1000 * 60 * 60)) / (1000 * 60)
+                String.format("%02d:%02d h", hours, minutes)
+            } else {
+                "N/A"
+            }
+        } 
+    }
+```
+
+Du metody onCreate je potřeba přidat obsluhu adapteru RecyclerView, přiřazení filtrovacích funkcí příslušným tlačítkům
