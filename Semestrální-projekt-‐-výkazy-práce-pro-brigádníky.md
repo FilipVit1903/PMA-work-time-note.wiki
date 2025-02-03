@@ -928,4 +928,25 @@ Aplikace pracuje s odpracovaným časem a ten se nám počítá automaticky funk
     }
 ```
 
-Du metody onCreate je potřeba přidat obsluhu adapteru RecyclerView, přiřazení filtrovacích funkcí příslušným tlačítkům
+Do metody onCreate je potřeba přidat obsluhu adapteru RecyclerView, přiřazení filtrovacích funkcí příslušným tlačítkům
+
+```
+ // Adapter pro RecyclerView
+        adapter = RecordsAdapter(
+            records,
+            onEditClick = { record -> openEditRecordActivity(record) },
+        )
+        binding.recyclerViewRecords.layoutManager = LinearLayoutManager(this)
+        binding.recyclerViewRecords.adapter = adapter
+```
+
+Dále přidáme obsluhu tlačítek pro filtraci, každému tlačítku přiřadíme příslušnou filtrační funkci 
+
+```
+// Nastavení tlačítek pro filtrování
+        setFilterButton(binding.btnToday) { loadRecordsForToday() }
+        setFilterButton(binding.btnThisWeek) { loadRecordsForThisWeek() }
+        setFilterButton(binding.btnThisMonth) { loadRecordsForThisMonth() }
+        setFilterButton(binding.btnSelectDate) { showDatePickerDialog() }
+        setFilterButton(binding.btnSelectMonth) { showMonthPickerDialog() }
+```
