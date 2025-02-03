@@ -1213,3 +1213,511 @@ class ActivityRecords : AppCompatActivity() {
 }
 
 ```
+
+# Editace výkazů
+
+Vytvoříme si layout `activity_edit_record.xml` pro editaci výkazů, bode skoro stejný jako layout pro přidání výkazu, avšak zde s tlačítkem navíc pro smazání.
+
+```
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="16dp">
+
+    <TextView
+        android:id="@+id/tv_edit_record_title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Upravit výkaz"
+        android:textSize="20sp"
+        android:textStyle="bold"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/til_activity_name"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        app:layout_constraintTop_toBottomOf="@id/tv_edit_record_title"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/et_activity_name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/bcg_grey"
+            android:hint="Název činnosti" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/til_start_time"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        app:layout_constraintTop_toBottomOf="@id/til_activity_name"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/til_end_time">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/et_start_time"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Začátek výkazu"
+            android:background="@color/bcg_grey"
+            android:focusable="false"
+            android:clickable="true" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/til_end_time"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:layout_marginTop="16dp"
+        app:layout_constraintTop_toBottomOf="@id/til_activity_name"
+        app:layout_constraintStart_toEndOf="@id/til_start_time"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/et_end_time"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Konec výkazu"
+            android:background="@color/bcg_grey"
+            android:focusable="false"
+            android:clickable="true" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/til_date"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        app:layout_constraintTop_toBottomOf="@id/til_start_time"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/et_date"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Datum"
+            android:background="@color/bcg_grey" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/til_note"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        app:layout_constraintTop_toBottomOf="@id/til_date"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/et_note"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/bcg_grey"
+            android:hint="Poznámka (volitelné)" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <Button
+        android:id="@+id/btn_save_changes"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Uložit změny"
+        app:layout_constraintTop_toBottomOf="@id/til_note"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="24dp" />
+    
+    <Button
+        android:id="@+id/btnDeleteRecord"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Smazat záznam"
+        android:backgroundTint="@color/red"
+        android:textColor="@android:color/white"
+        android:layout_marginTop="16dp"
+        app:layout_constraintTop_toBottomOf="@id/btn_save_changes"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"/>
+
+    <Button
+        android:id="@+id/btnHomepage"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="176dp"
+        android:text="Zpět"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.0"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/btnDeleteRecord" />
+</androidx.constraintlayout.widget.ConstraintLayout>
+```
+
+Pro logiku editace si vytvoříme soubor `ActivityEditRecord`
+
+Opět si zde nyní potřebujeme přidat metody, které nám umožní výběr data a času pomocí komponenty přímo pro to určené.
+
+```
+// Metoda pro výběr času
+    private fun showTimePickerDialog(editText: TextInputEditText) {
+        val calendar = Calendar.getInstance()
+        val timePicker = TimePickerDialog(this, { _, hour, minute ->
+            val formattedTime = String.format("%02d:%02d", hour, minute)
+            editText.setText(formattedTime)
+        }, calendar.get(Calendar.HOUR_OF_DAY), calendar.get(Calendar.MINUTE), true)
+        timePicker.show()
+    }
+
+    // Metoda pro výběr data
+    private fun showDatePickerDialog() {
+        val calendar = Calendar.getInstance()
+        val datePicker = DatePickerDialog(this, { _, year, month, day ->
+            val formattedDate = String.format("%02d.%02d.%d", day, month + 1, year)
+            binding.etDate.setText(formattedDate)
+        }, calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH))
+        datePicker.show()
+    }
+```
+
+Metoda `updateRecord` nám aktualizuje data ve výkaze
+
+```
+// Aktualizace záznamu
+    private fun updateRecord() {
+        val updatedActivityName = binding.etActivityName.text.toString()
+        val updatedStartTime = binding.etStartTime.text.toString()
+        val updatedEndTime = binding.etEndTime.text.toString()
+        val updatedDate = binding.etDate.text.toString()
+        val updatedNote = binding.etNote.text.toString()
+
+        if (updatedActivityName.isEmpty() || updatedStartTime.isEmpty() || updatedEndTime.isEmpty() || updatedDate.isEmpty()) {
+            Toast.makeText(this, "Vyplňte všechna povinná pole!", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        recordId?.let { id ->
+            val updatedRecord = mapOf(
+                "activityName" to updatedActivityName,
+                "startTime" to updatedStartTime,
+                "endTime" to updatedEndTime,
+                "date" to updatedDate,
+                "note" to updatedNote
+            )
+
+            db.collection("workRecords").document(id)
+                .update(updatedRecord)
+                .addOnSuccessListener {
+                    Toast.makeText(this, "Záznam byl úspěšně upraven!", Toast.LENGTH_LONG).show()
+                    finish()
+                }
+                .addOnFailureListener { e ->
+                    Toast.makeText(this, "Chyba při úpravě: ${e.message}", Toast.LENGTH_LONG).show()
+                }
+        }
+    }
+```
+
+Pokud budeme chtít smazat náš záznam tak to nám umožní metoda `deleteRecord`
+
+```
+// Mazání záznamu
+    private fun deleteRecord() {
+        recordId?.let { id ->
+            db.collection("workRecords").document(id)
+                .delete()
+                .addOnSuccessListener {
+                    Toast.makeText(this, "Záznam byl úspěšně smazán!", Toast.LENGTH_LONG).show()
+                    finish() // Ukončení aktivity po smazání
+                }
+                .addOnFailureListener { e ->
+                    Toast.makeText(this, "Chyba při mazání: ${e.message}", Toast.LENGTH_LONG).show()
+                }
+        }
+    }
+```
+
+Pro potvrzení smazání záznamu se nám pomocí funkce `showDeleteConfirmationDialog `
+
+```
+// Zobrazení dialogu pro potvrzení mazání
+    private fun showDeleteConfirmationDialog() {
+        AlertDialog.Builder(this)
+            .setTitle("Smazat záznam")
+            .setMessage("Opravdu chcete tento záznam smazat?")
+            .setPositiveButton("Ano") { _, _ ->
+                deleteRecord()
+            }
+            .setNegativeButton("Ne", null)
+            .show()
+    }
+```
+
+Aktualizaci celéh záznamu nám provede funkce `updateRecord`
+
+```
+// Aktualizace záznamu
+    private fun updateRecord() {
+        val updatedActivityName = binding.etActivityName.text.toString()
+        val updatedStartTime = binding.etStartTime.text.toString()
+        val updatedEndTime = binding.etEndTime.text.toString()
+        val updatedDate = binding.etDate.text.toString()
+        val updatedNote = binding.etNote.text.toString()
+
+        if (updatedActivityName.isEmpty() || updatedStartTime.isEmpty() || updatedEndTime.isEmpty() || updatedDate.isEmpty()) {
+            Toast.makeText(this, "Vyplňte všechna povinná pole!", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        recordId?.let { id ->
+            val updatedRecord = mapOf(
+                "activityName" to updatedActivityName,
+                "startTime" to updatedStartTime,
+                "endTime" to updatedEndTime,
+                "date" to updatedDate,
+                "note" to updatedNote
+            )
+
+            db.collection("workRecords").document(id)
+                .update(updatedRecord)
+                .addOnSuccessListener {
+                    Toast.makeText(this, "Záznam byl úspěšně upraven!", Toast.LENGTH_LONG).show()
+                    finish()
+                }
+                .addOnFailureListener { e ->
+                    Toast.makeText(this, "Chyba při úpravě: ${e.message}", Toast.LENGTH_LONG).show()
+                }
+        }
+    }
+```
+
+Do metody `onCreate `si načteme data z Intentu
+
+```
+// Načtení dat z Intentu
+        recordId = intent.getStringExtra("recordId")
+        val activityName = intent.getStringExtra("activityName") ?: ""
+        val startTime = intent.getStringExtra("startTime") ?: ""
+        val endTime = intent.getStringExtra("endTime") ?: ""
+        val date = intent.getStringExtra("date") ?: ""
+        val note = intent.getStringExtra("note") ?: ""
+```
+
+Načtení dat výkazu do políček načteme dynamicky jednoduchým parametrem. Využíváme hodnoty, které jsme si definovali výše.
+
+```
+// Předvyplnění formuláře
+        binding.etActivityName.setText(activityName)
+        binding.etStartTime.setText(startTime)
+        binding.etEndTime.setText(endTime)
+        binding.etDate.setText(date)
+        binding.etNote.setText(note)
+```
+
+## Podmínka mazání a úpravy záznamu
+
+V aplikaci používáme podmínku, že záznamy není možné upravovat, mazat ani přidávat více jak 3 dny zpět a nemůžeme přidat výkaz na následující den. K tomu nám v aplikaci poslouží funkce `isOlderThanThreeDays`. To funkce zkoumá datum záznamu a porovnává ho z aktuálním datem. Na základě toho vyhodnotí zda je možné záznam přidat, upravit nebo smazat.
+
+```
+// Funkce pro kontrolu stáří záznamu
+    private fun isOlderThanThreeDays(recordDate: String): Boolean {
+        val sdf = SimpleDateFormat("dd.MM.yyyy", Locale.getDefault())
+        val recordDateObj = sdf.parse(recordDate) ?: return true
+
+        val threeDaysAgo = Calendar.getInstance().apply {
+            add(Calendar.DAY_OF_YEAR, -3)
+        }.time
+
+        return recordDateObj.before(threeDaysAgo)
+    }
+```
+
+Do metody `onCreate `přidáme podmínku, která nám zablokuje funční tlačítka pro úpravu a smazání záznamu, pokud je splněna podmínka funkce `isOlderThanThreeDays`
+
+```
+// Kontrola, zda je výkaz starší než 3 dny
+        if (isOlderThanThreeDays(date)) {
+            binding.btnSaveChanges.isEnabled = false
+            binding.btnDeleteRecord.isEnabled = false
+            Toast.makeText(this, "Tento záznam již nelze upravit ani smazat.", Toast.LENGTH_LONG).show()
+        }
+```
+
+Celý kód pro soubor `ActivityEditRecord.kt`
+
+```
+package com.example.work_time_note
+
+import android.app.AlertDialog
+import android.app.DatePickerDialog
+import android.app.TimePickerDialog
+import android.content.Intent
+import android.os.Bundle
+import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+import com.example.work_time_note.databinding.ActivityEditRecordBinding
+import com.google.android.material.textfield.TextInputEditText
+import com.google.firebase.firestore.FirebaseFirestore
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Locale
+
+class ActivityEditRecord : AppCompatActivity() {
+
+    private lateinit var binding: ActivityEditRecordBinding
+    private val db = FirebaseFirestore.getInstance()
+    private var recordId: String? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        // SPRÁVNÝ binding soubor
+        binding = ActivityEditRecordBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        // Načtení dat z Intentu
+        recordId = intent.getStringExtra("recordId")
+        val activityName = intent.getStringExtra("activityName") ?: ""
+        val startTime = intent.getStringExtra("startTime") ?: ""
+        val endTime = intent.getStringExtra("endTime") ?: ""
+        val date = intent.getStringExtra("date") ?: ""
+        val note = intent.getStringExtra("note") ?: ""
+
+        // Předvyplnění formuláře
+        binding.etActivityName.setText(activityName)
+        binding.etStartTime.setText(startTime)
+        binding.etEndTime.setText(endTime)
+        binding.etDate.setText(date)
+        binding.etNote.setText(note)
+
+        // Přidání listenerů na výběr času a data
+        binding.etStartTime.setOnClickListener { showTimePickerDialog(binding.etStartTime) }
+        binding.etEndTime.setOnClickListener { showTimePickerDialog(binding.etEndTime) }
+        binding.etDate.setOnClickListener { showDatePickerDialog() }
+
+        // Kontrola, zda je výkaz starší než 3 dny
+        if (isOlderThanThreeDays(date)) {
+            binding.btnSaveChanges.isEnabled = false
+            binding.btnDeleteRecord.isEnabled = false
+            Toast.makeText(this, "Tento záznam již nelze upravit ani smazat.", Toast.LENGTH_LONG).show()
+        }
+
+        // Editace dat
+        binding.btnSaveChanges.setOnClickListener {
+            updateRecord()
+        }
+
+        // Mazání záznamu
+        binding.btnDeleteRecord.setOnClickListener {
+            showDeleteConfirmationDialog()
+        }
+
+        binding.btnHomepage.setOnClickListener {
+            val intent = Intent(this, ActivityRecords::class.java)
+            startActivity(intent)
+        }
+    }
+
+    // Aktualizace záznamu
+    private fun updateRecord() {
+        val updatedActivityName = binding.etActivityName.text.toString()
+        val updatedStartTime = binding.etStartTime.text.toString()
+        val updatedEndTime = binding.etEndTime.text.toString()
+        val updatedDate = binding.etDate.text.toString()
+        val updatedNote = binding.etNote.text.toString()
+
+        if (updatedActivityName.isEmpty() || updatedStartTime.isEmpty() || updatedEndTime.isEmpty() || updatedDate.isEmpty()) {
+            Toast.makeText(this, "Vyplňte všechna povinná pole!", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        recordId?.let { id ->
+            val updatedRecord = mapOf(
+                "activityName" to updatedActivityName,
+                "startTime" to updatedStartTime,
+                "endTime" to updatedEndTime,
+                "date" to updatedDate,
+                "note" to updatedNote
+            )
+
+            db.collection("workRecords").document(id)
+                .update(updatedRecord)
+                .addOnSuccessListener {
+                    Toast.makeText(this, "Záznam byl úspěšně upraven!", Toast.LENGTH_LONG).show()
+                    finish()
+                }
+                .addOnFailureListener { e ->
+                    Toast.makeText(this, "Chyba při úpravě: ${e.message}", Toast.LENGTH_LONG).show()
+                }
+        }
+    }
+
+    // Zobrazení dialogu pro potvrzení mazání
+    private fun showDeleteConfirmationDialog() {
+        AlertDialog.Builder(this)
+            .setTitle("Smazat záznam")
+            .setMessage("Opravdu chcete tento záznam smazat?")
+            .setPositiveButton("Ano") { _, _ ->
+                deleteRecord()
+            }
+            .setNegativeButton("Ne", null)
+            .show()
+    }
+
+    // Mazání záznamu
+    private fun deleteRecord() {
+        recordId?.let { id ->
+            db.collection("workRecords").document(id)
+                .delete()
+                .addOnSuccessListener {
+                    Toast.makeText(this, "Záznam byl úspěšně smazán!", Toast.LENGTH_LONG).show()
+                    finish() // Ukončení aktivity po smazání
+                }
+                .addOnFailureListener { e ->
+                    Toast.makeText(this, "Chyba při mazání: ${e.message}", Toast.LENGTH_LONG).show()
+                }
+        }
+    }
+
+    // Metoda pro výběr času
+    private fun showTimePickerDialog(editText: TextInputEditText) {
+        val calendar = Calendar.getInstance()
+        val timePicker = TimePickerDialog(this, { _, hour, minute ->
+            val formattedTime = String.format("%02d:%02d", hour, minute)
+            editText.setText(formattedTime)
+        }, calendar.get(Calendar.HOUR_OF_DAY), calendar.get(Calendar.MINUTE), true)
+        timePicker.show()
+    }
+
+    // Metoda pro výběr data
+    private fun showDatePickerDialog() {
+        val calendar = Calendar.getInstance()
+        val datePicker = DatePickerDialog(this, { _, year, month, day ->
+            val formattedDate = String.format("%02d.%02d.%d", day, month + 1, year)
+            binding.etDate.setText(formattedDate)
+        }, calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH))
+        datePicker.show()
+    }
+
+    // Funkce pro kontrolu stáří záznamu
+    private fun isOlderThanThreeDays(recordDate: String): Boolean {
+        val sdf = SimpleDateFormat("dd.MM.yyyy", Locale.getDefault())
+        val recordDateObj = sdf.parse(recordDate) ?: return true
+
+        val threeDaysAgo = Calendar.getInstance().apply {
+            add(Calendar.DAY_OF_YEAR, -3)
+        }.time
+
+        return recordDateObj.before(threeDaysAgo)
+    }
+}
+
+```
