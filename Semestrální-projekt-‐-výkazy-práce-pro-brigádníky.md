@@ -1721,3 +1721,11 @@ class ActivityEditRecord : AppCompatActivity() {
 }
 
 ```
+
+# Budoucí možná implementace
+
+* databáze uživatelů s přihlašováním
+* přednastavení a omezení činností
+* dynamická mzda na základě přednastavené činnosti
+
+V případě dalších dotazů mě neváhejte kontaktovat na e-mail filip.vit@tul.cz
